@@ -42,10 +42,20 @@ type DockerCommand struct {
 }
 
 // StartCommandPoller — главный диспетчер (оркестратор) команд
-func StartCommandPoller(commandsURL, token, localPassword string, dockerClient *http.Client,listDockerURL string) {
+func StartCommandPoller(commandsURL, token, localPassword string, dockerClient *http.Client, listDockerURL string) {
 
 	fmt.Println("🚀 [INIT] Отправка стартового отчета по контейнерам на бэкенд...")
-	go handleListContainersWithUptime(dockerClient, listDockerURL, token)
+	go func() {
+		for attempt := 1; attempt <= 5; attempt++ {
+			ok, msg := handleListContainersWithUptime(dockerClient, listDockerURL, token)
+			if ok {
+				fmt.Printf(" 📦 [INIT] Стартовый отчет по контейнерам доставлен: %s\n", msg)
+				return
+			}
+			fmt.Printf(" ⚠️ [INIT] Попытка %d/5 отправки списка контейнеров не удалась: %s. Повтор через 5 сек...\n", attempt, msg)
+			time.Sleep(5 * time.Second)
+		}
+	}()
 
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
@@ -267,7 +277,7 @@ func handleListContainersWithUptime(client *http.Client, targetURL string, token
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusCreated {
+	if resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusCreated || resp.StatusCode == http.StatusAccepted {
 		fmt.Println(" 📦 [DOCKER] Отчет по контейнерам успешно отправлен на HostPulse.")
 		return true, "Список контейнеров и uptime успешно обновлены"
 	}
