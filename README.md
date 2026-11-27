@@ -6,106 +6,115 @@
 * 🇬🇧 [English](#-english)
 * 🇰🇿 [Қазақша](#-қазақша)
 
+---
+
 ### 🇷🇺 Русский
 
-Легковесный и надежный агент для мониторинга состояния Docker-контейнеров, отслеживания статусов Docker-демона и удаленного выполнения команд. Разработан на языке Go, работает напрямую через официальный Docker API и низкоуровневые системные вызовы. Является частью экосистемы HostPulse CRM. 
+Легковесный и надежный агент для мониторинга состояния Docker-контейнеров, отслеживания статусов Docker-демона и удаленного выполнения команд. Разработан на языке Go, работает напрямую через официальный Docker API и низкоуровневые системные вызовы. Является частью экосистемы HostPulse CRM.
 
-### ✨ Особенности
+#### ✨ Особенности
 
 * ⚡ **Минимальные ресурсы**: благодаря компиляции в бинарный код на Go, агент потребляет всего до 15-20 МБ оперативной памяти и имеет околонулевую нагрузку на процессор.
+* 🌐 **Умный Edge-роутинг и отказоустойчивость**: агент автоматически опрашивает доступные Edge-узлы шлюза (`api1..api6`), выбирает сервер с минимальным пингом (RTT) и мгновенно переключается на резервный узел при сбоях.
 * 📦 **Развертывание одной командой**: поставляется в виде изолированного Docker-контейнера на базе Alpine Linux (размер образа ~20 МБ).
 * 🔒 **Абсолютная прозрачность**: код полностью открыт. Системные администраторы могут провести аудит безопасности в любой момент.
 
-### 📊 Функционал
+#### 📊 Функционал
 
-1. **Слежка за контейнерами** — моментальная фиксация падений (exited), остановок и автоматических перезапусков контейнеров на хосте с мгновенной отправкой алертов в CRM.
-2. **Мониторинг Docker-демона** — проверка доступности, стабильности и аптайма среды Docker на целевом сервере.
-3. **Удаленные команды** — безопасный прием, валидация и выполнение административных команд из CRM (только при успешной проверке секретного пароля).
+1. **Слежка за контейнерами** — моментальная фиксация падений (`die`), остановок и перезапусков контейнеров на хосте с выгрузкой последних логов и мгновенной отправкой алертов в CRM.
+2. **Мониторинг Docker-демона и аптайма** — регулярный контроль доступности агента (`Heartbeat`), отслеживание списка и времени непрерывной работы всех контейнеров.
+3. **Удаленные команды** — безопасный прием, валидация и выполнение административных команд из CRM (`start`, `stop`, `restart`, `kill`) только при успешной проверке секретного пароля.
 
-### 🛠 Быстрый запуск
+#### 🛠 Быстрый запуск
 
-Для полноценной работы агенту необходим прямой доступ к Docker-сокету хост-машины, поэтому в команде запуска обязательно монтируется ключ -v /var/run/docker.sock:/var/run/docker.sock. 
+Для полноценной работы агенту необходим прямой доступ к Docker-сокету хост-машины, поэтому в команде запуска обязательно монтируется ключ `-v /var/run/docker.sock:/var/run/docker.sock`.
 
-Выполните команду на вашем целевом сервере (все переменные генерируются вашим Telegram-ботом CRM автоматически): 
+Выполните команду на вашем целевом сервере (все переменные генерируются вашим Telegram-ботом CRM автоматически):
 
-bash
-
+```bash
 docker rm -f docker-agent || true && docker run -d \
 --name docker-agent \
 --restart unless-stopped \
 -v /var/run/docker.sock:/var/run/docker.sock \
--e HOSTPULSE_API_URL="https://host-pulse.zedform.kz/api/v1/agent/events/" \
+-e HOSTPULSE_URL="https://hostpulse.link" \
 -e HOSTPULSE_TOKEN="your-server-uuid-token" \
 -e HOSTPULSE_SECRET="your-secure-password" \
 ghcr.io/host-pulse/hostpulse-docker-agent:latest
+```
 
+---
 
 ### 🇬🇧 English
 
-A lightweight and reliable agent for monitoring Docker container statuses, tracking Docker daemon health, and executing remote commands. Built with Go, it interacts directly with the official Docker API and low-level system calls. It is a native part of the HostPulse CRM ecosystem. 
+A lightweight and reliable agent for monitoring Docker container statuses, tracking Docker daemon health, and executing remote commands. Built with Go, it interacts directly with the official Docker API and low-level system calls. It is a native part of the HostPulse CRM ecosystem.
 
-### ✨ Features
+#### ✨ Features
 
 * ⚡ **Ultra-low Footprint**: Uses less than 15-20 MB of RAM due to pure Go compilation, with near-zero CPU overhead.
+* 🌐 **Smart Edge Routing & Failover**: Automatically probes available gateway edge nodes (`api1..api6`), routes traffic to the node with the lowest latency (RTT), and seamlessly fails over if a node becomes unreachable.
 * 📦 **One-Command Deployment**: Packaged as an isolated Docker container based on Alpine Linux (image size is ~20 MB).
 * 🔒 **Secure & Open**: Open-source code ensures absolute transparency and easy security audits for system administrators.
 
-### 📊 Functionality
+#### 📊 Functionality
 
-1. **Container Tracking** — Real-time detection of container crashes (exited), stops, and restarts on the host, with instant alert dispatching to the CRM.
-2. **Daemon Health** — Monitoring the accessibility, stability, and uptime of the host's Docker environment.
-3. **Remote Commands** — Secure reception and execution of administrative tasks triggered from the CRM (validated via secure password).
+1. **Container Tracking** — Real-time detection of container crashes (`die`), stops, and restarts on the host, capturing recent container logs with instant alert dispatching to the CRM.
+2. **Daemon Health & Uptime** — Regular agent health reporting (`Heartbeat`), along with tracking container lists and continuous uptime metrics.
+3. **Remote Commands** — Secure reception and execution of administrative tasks triggered from the CRM (`start`, `stop`, `restart`, `kill`), strictly validated via a secret password.
 
-### 🛠 Quick Start
+#### 🛠 Quick Start
 
-The agent requires direct access to the host machine's Docker socket, so mounting -v /var/run/docker.sock:/var/run/docker.sock is strictly mandatory. 
+The agent requires direct access to the host machine's Docker socket, so mounting `-v /var/run/docker.sock:/var/run/docker.sock` is strictly mandatory.
 
-Execute the following command on your target server (variables are automatically generated by your Telegram CRM Bot): 
+Execute the following command on your target server (variables are automatically generated by your Telegram CRM Bot):
 
-bash
-
+```bash
 docker rm -f docker-agent || true && docker run -d \
 --name docker-agent \
 --restart unless-stopped \
 -v /var/run/docker.sock:/var/run/docker.sock \
--e HOSTPULSE_API_URL="https://host-pulse.zedform.kz/api/v1/agent/events/" \
+-e HOSTPULSE_URL="https://hostpulse.link" \
 -e HOSTPULSE_TOKEN="your-server-uuid-token" \
 -e HOSTPULSE_SECRET="your-secure-password" \
 ghcr.io/host-pulse/hostpulse-docker-agent:latest
+```
 
+---
 
 ### 🇰🇿 Қазақша
 
-Docker контейнерлерінің күйін, Docker демонының денсаулығын бақылауға және командаларды қашықтан орындауға арналған жеңіл әрі сенімді агент. Go тілінде жасалған, ресми Docker API және төмен деңгейлі жүйелік шақырулар арқылы тікелей жұмыс істейді. HostPulse CRM экожүйесінің бөлігі болып табылады. 
+Docker контейнерлерінің күйін, Docker демонының денсаулығын бақылауға және командаларды қашықтан орындауға арналған жеңіл әрі сенімді агент. Go тілінде жасалған, ресми Docker API және төмен деңгейлі жүйелік шақырулар арқылы тікелей жұмыс істейді. HostPulse CRM экожүйесінің бөлігі болып табылады.
 
-### ✨ Ерекшеліктері
+#### ✨ Ерекшеліктері
 
 * ⚡ **Минималды ресурстар**: Бинарлы кодқа компиляциялану арқасында бар болғаны 15-20 МБ-қа дейін жедел жадты тұтынады және процессорға салмақ түсірмейді.
-* 📦 **Бір командамен орнату**: Alpine Linux негезіндегі оқшауланған Docker контейнерінде жұмыс ішійді (образ өлшемі ~20 МБ).
+* 🌐 **Ақылды Edge-маршруттау және төзімділік**: Агент шлюздің қолжетімді Edge-түйіндерін (`api1..api6`) автоматты түрде тексеріп, ең аз пингі (RTT) бар серверді таңдайды және ақау болған жағдайда резервтік түйінге лезде ауысады.
+* 📦 **Бір командамен орнату**: Alpine Linux негізіндегі оқшауланған Docker контейнерінде жұмыс істейді (образ өлшемі ~20 МБ).
 * 🔒 **Қауіпсіздік пен ашықтық**: Жүйелік әкімшілер тарапынан қауіпсіздік аудитін өткізу үшін код толықтай ашық.
 
-### 📊 Функционалы
+#### 📊 Функционалы
 
-1. **Контейнерлерді қадағалау** — хосттағы контейнерлердің құлауын (exited), тоқтауын және қайта іске қосылуын лезде тіркеп, CRM-ге жедел ескертулер жіберу.
-2. **Docker демонын бақылау** — хост-машинадағы Docker ортасының қолжетімділігін, тұрақтылығын және жұмыс уақытын бақылау.
-3. **Қашықтағы командалар** — құпия парольді тексере отырып, CRM-ден жіберілген әкімшілік командаларды қауіпсіз қабылдау және орындау.
+1. **Контейнерлерді қадағалау** — хосттағы контейнерлердің құлауын (`die`), тоқтауын және қайта іске қосылуын лезде тіркеп, соңғы логтармен бірге CRM-ге жедел ескертулер жіберу.
+2. **Docker демоны мен аптаймды бақылау** — агенттің қолжетімділігін тұрақты тексеру (`Heartbeat`), контейнерлер тізімі мен үздіксіз жұмыс уақытын бақылау.
+3. **Қашықтағы командалар** — құпия парольді тексере отырып, CRM-ден жіберілген әкімшілік командаларды (`start`, `stop`, `restart`, `kill`) қауіпсіз қабылдау және орындау.
 
-### 🛠 Жылдам іске қосу
+#### 🛠 Жылдам іске қосу
 
-Агенттің толыққанды жұмыс істеуі үшін хост-машинаның Docker сокетіне рұқсат керек, сондықтан іске қосу командасында -v /var/run/docker.sock:/var/run/docker.sock кілтін монтирлеу міндетті болып табылады. 
+Агенттің толыққанды жұмыс істеуі үшін хост-машинаның Docker сокетіне рұқсат керек, сондықтан іске қосу командасында `-v /var/run/docker.sock:/var/run/docker.sock` кілтін монтирлеу міндетті болып табылады.
 
-Мақсатты серверде келесі команданы орындаңыз (барлық айнымалылар сіздің Telegram CRM ботыңыз арқылы автоматты түрде жасалады): 
+Мақсатты серверде келесі команданы орындаңыз (барлық айнымалылар сіздің Telegram CRM ботыңыз арқылы автоматты түрде жасалады):
 
-bash
-
+```bash
 docker rm -f docker-agent || true && docker run -d \
 --name docker-agent \
 --restart unless-stopped \
 -v /var/run/docker.sock:/var/run/docker.sock \
--e HOSTPULSE_API_URL="https://host-pulse.zedform.kz/api/v1/agent/events/" \
+-e HOSTPULSE_URL="https://hostpulse.link" \
 -e HOSTPULSE_TOKEN="your-server-uuid-token" \
 -e HOSTPULSE_SECRET="your-secure-password" \
 ghcr.io/host-pulse/hostpulse-docker-agent:latest
+```
+
+---
 
 ### 🤝 License
 

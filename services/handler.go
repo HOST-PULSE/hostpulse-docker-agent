@@ -128,9 +128,9 @@ func sendAlertService(url, token, name, id, exitCode, logs string) {
 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Agent-Token", token)
+	req.Header.Set("X-Agent-Type", "docker_agent")
 
-	defaultClient := &http.Client{Timeout: 10 * time.Second}
-	resp, err := defaultClient.Do(req)
+	resp, err := DoRequest(req, 10*time.Second)
 	if err != nil {
 		fmt.Printf(" Бэкенд недоступен по адресу %s\n", url)
 		return

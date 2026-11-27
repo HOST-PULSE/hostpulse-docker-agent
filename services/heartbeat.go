@@ -34,8 +34,7 @@ func sendHeartbeat(url, token string) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Agent-Token", token)
 	req.Header.Set("X-Agent-Type", "docker_agent")
-	client := &http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Do(req)
+	resp, err := DoRequest(req, 5*time.Second)
 	if err != nil {
 		fmt.Printf(" [Heartbeat] Бэкенд недоступен по адресу %s\n", url)
 		return

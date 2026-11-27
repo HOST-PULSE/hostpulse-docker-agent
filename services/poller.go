@@ -53,8 +53,10 @@ func StartCommandPoller(commandsURL, token, localPassword string, dockerClient *
 	for range ticker.C {
 		req, _ := http.NewRequest("GET", commandsURL, nil)
 		req.Header.Set("X-Agent-Token", token)
+		req.Header.Set("X-Agent-Type", "docker_agent")
 
-		resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+		resp, err := DoRequest(req, 5*time.Second)
+
 		if err != nil {
 			continue // Бэкенд мигнул — ждем следующий тик
 		}
@@ -200,8 +202,9 @@ func sendConfirmToDjango(baseCommandsURL string, cmdID int, token string, succes
 	confirmReq, _ := http.NewRequest("POST", confirmURL, bytes.NewBuffer(jsonBytes))
 	confirmReq.Header.Set("X-Agent-Token", token)
 	confirmReq.Header.Set("Content-Type", "application/json")
+	confirmReq.Header.Set("X-Agent-Type", "docker_agent")
 
-	confirmResp, err := (&http.Client{Timeout: 5 * time.Second}).Do(confirmReq)
+	confirmResp, err := DoRequest(confirmReq, 5*time.Second)
 	if err == nil && confirmResp != nil {
 		confirmResp.Body.Close()
 	}
@@ -254,19 +257,20 @@ func handleListContainersWithUptime(client *http.Client, targetURL string, token
 	jsonBytes, _ := json.Marshal(resultReport)
 	// Отправляем строго на переданный во внутренний аргумент targetURL
 	req, _ := http.NewRequest("POST", targetURL, bytes.NewBuffer(jsonBytes))
-	req.Header.Set("X-Agent-Token", token)
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Agent-Token", token)
+	req.Header.Set("X-Agent-Type", "docker_agent")
 
-	confirmResp, err := (&http.Client{Timeout: 10 * time.Second}).Do(req)
+	resp, err := DoRequest(req, 5*time.Second)
 	if err != nil {
-		return false, fmt.Sprintf("Не удалось отправить отчет на отдельный эндпоинт: %v", err)
+		return false, fmt.Sprintf("Ошибка отправки отчета на бэкенд: %v", err)
 	}
-	defer confirmResp.Body.Close()
+	defer resp.Body.Close()
 
-	if confirmResp.StatusCode == http.StatusOK || confirmResp.StatusCode == http.StatusCreated {
-		fmt.Println(" 📊 [UPTIME REPORT] Отчет по контейнерам успешно доставлен в Django!")
-		return true, "Отчет успешно сформирован и отправлен"
+	if resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusCreated {
+		fmt.Println(" 📦 [DOCKER] Отчет по контейнерам успешно отправлен на HostPulse.")
+		return true, "Список контейнеров и uptime успешно обновлены"
 	}
 
-	return false, fmt.Sprintf("Django эндпоинт вернул ошибку: %d", confirmResp.StatusCode)
+	return false, fmt.Sprintf("Бэкенд вернул статус %d при сохранении списка контейнеров", resp.StatusCode)
 }

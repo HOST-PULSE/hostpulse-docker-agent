@@ -24,6 +24,12 @@ func main() {
 		djangoURL = "https://zedform.kz"
 	}
 
+	if !strings.HasPrefix(djangoURL, "http://") && !strings.HasPrefix(djangoURL, "https://") {
+		djangoURL = "https://" + djangoURL
+	}
+	services.InitEdgeClient(djangoURL, 6, 20*time.Second)
+
+
 	if !strings.HasSuffix(djangoURL, "/") {
 		djangoURL += "/"
 	}
@@ -100,51 +106,3 @@ func main() {
 
 
 
-
-//
-//func cleanLogs(raw string) string {
-//	var cleanLines []string
-//	lines := strings.Split(raw, "\n")
-//	for _, line := range lines {
-//		if len(line) > 8 {
-//			cleanLines = append(cleanLines, line[8:])
-//		} else if len(line) > 0 {
-//			cleanLines = append(cleanLines, line)
-//		}
-//	}
-//	return strings.Join(cleanLines, "\n")
-//}
-//
-//
-//
-//func fetchJSONValue(jsonStr, key string) string {
-//	idx := strings.Index(jsonStr, key)
-//	if idx == -1 {
-//		return ""
-//	}
-//	start := idx + len(key)
-//	var result strings.Builder
-//	insideQuotes := false
-//	started := false
-//
-//	for i := start; i < len(jsonStr); i++ {
-//		ch := jsonStr[i]
-//		if ch == '"' {
-//			if !insideQuotes && !started {
-//				insideQuotes = true
-//				started = true
-//				continue
-//			}
-//			if insideQuotes {
-//				break
-//			}
-//		}
-//		if insideQuotes || (ch >= '0' && ch <= '9') {
-//			started = true
-//			result.WriteByte(ch)
-//		} else if started && (ch == ',' || ch == '}' || ch == ']') {
-//			break
-//		}
-//	}
-//	return strings.TrimSpace(result.String())
-//}
