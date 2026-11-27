@@ -54,7 +54,7 @@ func NewEdgeRouter(rawURL string, nodeCount int, checkInterval time.Duration) *E
 		candidates:    candidates,
 		baseTransport: http.DefaultTransport,
 		pingClient: &http.Client{
-			Timeout: 1500 * time.Millisecond, // жесткий таймаут пинга 1.5 сек
+			Timeout: 3500 * time.Millisecond, // жесткий таймаут пинга 1.5 сек
 			Transport: &http.Transport{
 				DisableKeepAlives: true, // каждый пинг открывает честное соединение для точного RTT
 			},
