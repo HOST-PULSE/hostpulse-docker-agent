@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"context"
+	"io"
 	"sync"
 	"sync/atomic"
 	"time"

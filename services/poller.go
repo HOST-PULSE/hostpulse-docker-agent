@@ -261,7 +261,7 @@ func handleListContainersWithUptime(client *http.Client, targetURL string, token
 	req.Header.Set("X-Agent-Token", token)
 	req.Header.Set("X-Agent-Type", "docker_agent")
 
-	resp, err := DoRequest(req, 5*time.Second)
+	resp, err = DoRequest(req, 5*time.Second)
 	if err != nil {
 		return false, fmt.Sprintf("Ошибка отправки отчета на бэкенд: %v", err)
 	}
